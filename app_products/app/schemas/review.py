@@ -18,10 +18,15 @@ class ReviewUpdate(BaseModel):
     description: Optional[str] = None
     rate: Optional[int] = None
 
-class ReviewResponse(ReviewBase):
+class ReviewResponse(BaseModel):
     id: UUID
+    name: str
+    user_name: str
+    product_id: UUID
+    description: str
+    rate: int
     created_at: datetime
     updated_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True

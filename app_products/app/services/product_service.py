@@ -17,7 +17,16 @@ def get_product(db: Session, product_id):
 
     return product
 
+
 def create_product(db: Session, data):
+    existing = db.query(Product).filter(
+        Product.name == data.name,
+        Product.deleted == False
+    ).first()
+
+    if existing:
+        raise HTTPException(status_code=409, detail="Product name already exists")
+
     product = Product(**data.dict())
 
     db.add(product)
@@ -29,6 +38,21 @@ def create_product(db: Session, data):
 def update_product(db: Session, product_id, data):
     product = get_product(db, product_id)
 
+    # 🔥 проверка имени
+    if data.name != product.name:
+        existing = db.query(Product).filter(
+            Product.name == data.name,
+            Product.deleted == False,
+            Product.id != product.id   # ❗ исключаем текущий объект
+        ).first()
+
+        if existing:
+            raise HTTPException(
+                status_code=409,
+                detail="Product with this name already exists"
+            )
+
+    # обновление полей
     for key, value in data.dict().items():
         setattr(product, key, value)
 
@@ -42,9 +66,13 @@ def update_product(db: Session, product_id, data):
 def soft_delete_product(db: Session, product_id):
     product = get_product(db, product_id)
     product.deleted = True
+    product.updated_at = datetime.utcnow()
     db.commit()
 
 def delete_product(db: Session, product_id):
-    product = get_product(db, product_id)
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(404, "Product not found")
     db.delete(product)
     db.commit()
+    return {"message": "Product permanently deleted"}

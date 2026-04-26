@@ -30,7 +30,7 @@ def create_product(data: ProductCreate, db: Session = Depends(get_db)):
 def update(product_id: str, data: ProductUpdate, db: Session = Depends(get_db)):
     return product_service.update_product(db, product_id, data)
 
-@router.delete("/{product_id}/soft_delete")
+@router.patch("/{product_id}/soft_delete")
 def soft_delete(product_id: str, db: Session = Depends(get_db)):
     product_service.soft_delete_product(db, product_id)
     return {"message": "Product soft deleted"}

@@ -1,9 +1,10 @@
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, Boolean, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from datetime import datetime
 from app.db import Base
+
 
 class Category(Base):
     __tablename__ = "categories"
@@ -16,3 +17,10 @@ class Category(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # 🔥 MANY-TO-MANY
+    products = relationship(
+        "Product",
+        secondary="product_categories",
+        back_populates="categories"
+    )

@@ -25,7 +25,7 @@ def create(data: ReviewCreate, db: Session = Depends(get_db)):
 def update(review_id: str, data: ReviewUpdate, db: Session = Depends(get_db)):
     return review_service.update_review(db, review_id, data)
 
-@router.delete("/{review_id}/soft_delete")
+@router.patch("/{review_id}/soft_delete")
 def soft_delete(review_id: str, db: Session = Depends(get_db)):
     review_service.soft_delete_review(db, review_id)
     return {"message": "Review soft deleted"}
